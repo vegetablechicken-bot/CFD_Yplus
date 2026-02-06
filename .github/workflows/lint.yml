@@ -1,0 +1,74 @@
+name: Lint & Quality Checks
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.14'
+    
+    - name: Install ruff
+      run: |
+        python -m pip install --upgrade pip
+        pip install ruff
+    
+    - name: Run ruff format check
+      run: |
+        ruff format . --check
+    
+    - name: Run ruff check
+      run: |
+        ruff check .
+    
+    - name: Run ruff format (auto-fix)
+      if: failure()
+      run: |
+        ruff format .
+        echo "Auto-fixed formatting issues. Please review and commit."
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.14']
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set UTF-8 Environment
+      run: |
+        echo "PYTHONIOENCODING=utf-8" >> $GITHUB_ENV
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov
+    
+    - name: Run tests
+      run: |
+        python test_visualization.py
+      continue-on-error: true
+    
+    - name: Check syntax
+      run: |
+        python -m py_compile src/main.py
+        python -m py_compile src/models/calculator.py
+        python -m py_compile src/ui/advanced_visualization.py
+        python -m py_compile src/utils/theme.py

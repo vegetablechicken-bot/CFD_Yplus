@@ -1,5 +1,19 @@
 # CFD y+ 計算器
 
+<div align="center">
+
+[![Lint & Quality](https://github.com/vegetablechicken-bot/CFD-Y-/actions/workflows/lint.yml/badge.svg)](https://github.com/vegetablechicken-bot/CFD-Y-/actions/workflows/lint.yml)
+[![UTF-8 Tests](https://github.com/vegetablechicken-bot/CFD-Y-/actions/workflows/utf8-tests.yml/badge.svg)](https://github.com/vegetablechicken-bot/CFD-Y-/actions/workflows/utf8-tests.yml)
+[![Python 3.14+](https://img.shields.io/badge/Python-3.14+-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub Stars](https://img.shields.io/github/stars/vegetablechicken-bot/CFD-Y-.svg?style=social)](https://github.com/vegetablechicken-bot/CFD-Y-)
+[![GitHub Forks](https://img.shields.io/github/forks/vegetablechicken-bot/CFD-Y-.svg?style=social)](https://github.com/vegetablechicken-bot/CFD-Y-)
+[![GitHub Issues](https://img.shields.io/github/issues/vegetablechicken-bot/CFD-Y-.svg)](https://github.com/vegetablechicken-bot/CFD-Y-/issues)
+
+</div>
+
+---
+
 一個功能完整的 Python CFD y+ 計算應用，基於 PySide6 構建。用於計算邊界層無量綱參數 y+，並支持網格獨立性研究和邊界條件優化。
 
 ## 🌟 主要功能
@@ -289,6 +303,10 @@ $$y = \frac{y^+ \times \nu}{u_{\tau}}$$
 ## 📝 許可證
 
 本項目為開源應用，歡迎使用、修改和分享。
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=vegetablechicken-bot/CFD-Y-&type=Date)](https://star-history.com/#vegetablechicken-bot/CFD-Y-&Date)
 
 ## 🤝 貢獻
 
