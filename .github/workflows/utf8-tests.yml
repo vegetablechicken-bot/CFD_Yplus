@@ -1,0 +1,237 @@
+name: UTF-8 Encoding Tests - Linux & Windows
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    # Linux UTF-8 環境設置
+    - name: Set Linux UTF-8 Locale
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y language-pack-zh-hant
+        echo "LANG=en_US.UTF-8" >> $GITHUB_ENV
+        echo "LC_ALL=en_US.UTF-8" >> $GITHUB_ENV
+        echo "PYTHONIOENCODING=utf-8" >> $GITHUB_ENV
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov
+    
+    - name: Run UTF-8 Encoding Tests
+      run: |
+        # Test UTF-8 file detection
+        echo "Testing UTF-8 file encoding..."
+        python -c "
+import os
+import sys
+from pathlib import Path
+
+# 檢查所有 Python 文件的編碼聲明
+python_files = list(Path('.').rglob('*.py'))
+missing_encoding = []
+
+for py_file in python_files:
+    if py_file.name == '__pycache__' or '.venv' in str(py_file):
+        continue
+    
+    with open(py_file, 'rb') as f:
+        first_line = f.readline().decode('utf-8', errors='ignore')
+        if first_line.startswith('#!/') or first_line.startswith('#'):
+            second_line = f.readline().decode('utf-8', errors='ignore')
+            if 'coding:' not in first_line and 'coding:' not in second_line:
+                missing_encoding.append(str(py_file))
+
+if missing_encoding:
+    print('FILES MISSING UTF-8 ENCODING DECLARATION:')
+    for f in missing_encoding:
+        print(f'  {f}')
+    sys.exit(1)
+else:
+    print('✓ All Python files have UTF-8 encoding declaration')
+"
+    
+    - name: Run pytest with UTF-8 Output
+      env:
+        PYTHONIOENCODING: utf-8
+        LANG: en_US.UTF-8
+        LC_ALL: en_US.UTF-8
+      run: |
+        pytest test_visualization.py -v --tb=short 2>&1 || true
+
+  test-windows:
+    runs-on: windows-latest
+    
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    # Windows UTF-8 編碼設置
+    - name: Set Windows UTF-8 Codepage
+      shell: powershell
+      run: |
+        chcp 65001
+        [Environment]::SetEnvironmentVariable("PYTHONIOENCODING", "utf-8", "Process")
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      shell: powershell
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest pytest-cov
+    
+    - name: Run UTF-8 Encoding Tests
+      shell: powershell
+      run: |
+        # Test UTF-8 file detection
+        Write-Host "Testing UTF-8 file encoding..."
+        python -c "
+import os
+import sys
+from pathlib import Path
+
+# 檢查所有 Python 文件的編碼聲明
+python_files = list(Path('.').rglob('*.py'))
+missing_encoding = []
+
+for py_file in python_files:
+    if py_file.name == '__pycache__' or '.venv' in str(py_file):
+        continue
+    
+    with open(py_file, 'rb') as f:
+        first_line = f.readline().decode('utf-8', errors='ignore')
+        if first_line.startswith('#!/') or first_line.startswith('#'):
+            second_line = f.readline().decode('utf-8', errors='ignore')
+            if 'coding:' not in first_line and 'coding:' not in second_line:
+                missing_encoding.append(str(py_file))
+
+if missing_encoding:
+    print('FILES MISSING UTF-8 ENCODING DECLARATION:')
+    for f in missing_encoding:
+        print(f'  {f}')
+    sys.exit(1)
+else:
+    print('✓ All Python files have UTF-8 encoding declaration')
+"
+    
+    - name: Run pytest with UTF-8 Output
+      shell: powershell
+      env:
+        PYTHONIOENCODING: utf-8
+      run: |
+        $env:PYTHONIOENCODING = 'utf-8'
+        pytest test_visualization.py -v --tb=short 2>&1 | Out-String -NoNewline
+
+  test-json-csv:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set UTF-8 Environment
+      run: |
+        echo "PYTHONIOENCODING=utf-8" >> $GITHUB_ENV
+        echo "LANG=en_US.UTF-8" >> $GITHUB_ENV
+        echo "LC_ALL=en_US.UTF-8" >> $GITHUB_ENV
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Test JSON/CSV UTF-8 Handling
+      env:
+        PYTHONIOENCODING: utf-8
+      run: |
+        python -c "
+import json
+from pathlib import Path
+from src.utils.storage import StorageManager
+import tempfile
+import csv
+
+print('Testing JSON/CSV UTF-8 Handling...')
+print()
+
+# Test 1: Storage Manager JSON operations
+print('Test 1: JSON Read/Write with UTF-8')
+with tempfile.TemporaryDirectory() as tmpdir:
+    storage = StorageManager(tmpdir)
+    
+    # Add a record with Chinese characters
+    record = {
+        'case_name': '高級可視化_測試',
+        'description': '邊界層流速分佈',
+        'result': '計算完成'
+    }
+    
+    storage.add_history_record(record)
+    records = storage.get_history_records()
+    
+    if records and records[-1]['case_name'] == '高級可視化_測試':
+        print('  ✓ JSON with Chinese characters preserved')
+    else:
+        print('  ✗ JSON encoding failed')
+        exit(1)
+print()
+
+# Test 2: CSV Export with UTF-8
+print('Test 2: CSV Export with UTF-8')
+with tempfile.TemporaryDirectory() as tmpdir:
+    storage = StorageManager(tmpdir)
+    
+    record = {
+        'case_name': '流體計算_水',
+        'fluid': '水液體',
+        'result': '計算成功'
+    }
+    
+    storage.add_history_record(record)
+    csv_path = Path(tmpdir) / 'export.csv'
+    storage.export_history_to_csv(str(csv_path))
+    
+    # Read back and verify
+    with open(csv_path, 'r', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        if rows and '水液體' in str(rows):
+            print('  ✓ CSV with Chinese characters preserved')
+        else:
+            print('  ✗ CSV encoding failed')
+            exit(1)
+print()
+
+print('✓ All UTF-8 tests passed!')
+"

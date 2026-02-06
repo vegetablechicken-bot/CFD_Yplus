@@ -1,0 +1,53 @@
+[
+  {
+    "id": "fluid_air_std",
+    "type": "fluid",
+    "name": "標準空氣 (20°C)",
+    "density": 1.204,
+    "dynamic_viscosity": 1.81e-05,
+    "kinematic_viscosity": 1.505e-05,
+    "notes": "標準大氣條件"
+  },
+  {
+    "id": "fluid_water_std",
+    "type": "fluid",
+    "name": "水 (20°C)",
+    "density": 998.2,
+    "dynamic_viscosity": 0.001002,
+    "kinematic_viscosity": 1.004e-06,
+    "notes": "純淨水"
+  },
+  {
+    "id": "fluid_oil",
+    "type": "fluid",
+    "name": "機油 (20°C)",
+    "density": 900,
+    "dynamic_viscosity": 0.1,
+    "kinematic_viscosity": 0.000111,
+    "notes": "標準機油"
+  },
+  {
+    "id": "material_steel",
+    "type": "material",
+    "name": "鋼",
+    "density": 7850,
+    "thermal_conductivity": 50,
+    "notes": "碳鋼"
+  },
+  {
+    "id": "material_aluminum",
+    "type": "material",
+    "name": "鋁",
+    "density": 2700,
+    "thermal_conductivity": 160,
+    "notes": "純鋁"
+  },
+  {
+    "id": "material_copper",
+    "type": "material",
+    "name": "銅",
+    "density": 8960,
+    "thermal_conductivity": 385,
+    "notes": "純銅"
+  }
+]
